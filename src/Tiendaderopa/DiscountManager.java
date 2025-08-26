@@ -1,5 +1,11 @@
 package Tiendaderopa;
 
+
+import Tiendaderopa.decorator.Component;
+import Tiendaderopa.decorator.ProductoBase;
+import Tiendaderopa.decorator.Descuento10Decorator;
+import Tiendaderopa.decorator.DescuentoCategoriaDecorator;
+
 /**
  *
  * @author Cristobal
@@ -18,14 +24,29 @@ public class DiscountManager {
         return instance;
     }
 
-    /**
-     * Aplica un descuento (%) al producto
-     * @param product producto al cual se le aplicará descuento
-     * @param percentage porcentaje de descuento (ej: 10 = 10%)
-     */
+   
     public void applyDiscount(Product product, double percentage) {
         double discountAmount = product.getPrice() * (percentage / 100.0);
         double finalPrice = product.getPrice() - discountAmount;
         product.setPrice(finalPrice);
+    }
+
+    
+    public double aplicarDecoradores(Product product, Component componenteDecorado) {
+        double finalPrice = componenteDecorado.getPrecio();
+        product.setPrice(finalPrice);
+        return finalPrice;
+    }
+
+
+    public Component construirCadena(Product product, boolean aplicar10, String categoriaObjetivo, double porcentajeCategoria) {
+        Component comp = new ProductoBase(product);
+        if (aplicar10) {
+            comp = new Descuento10Decorator(comp);
+        }
+        if (categoriaObjetivo != null && !categoriaObjetivo.isBlank()) {
+            comp = new DescuentoCategoriaDecorator(comp, categoriaObjetivo, porcentajeCategoria);
+        }
+        return comp;
     }
 }
